@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple DOM Card Generator</title>
+
+<!-- QR Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #eef2f3, #dfe9f3);
+        padding: 20px;
+    }
+
+    .container {
+        display: flex;
+        gap: 20px;
+    }
+
+    .form, .card, .table {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .form {
+        width: 40%;
+    }
+
+    .card {
+        width: 60%;
+        text-align: center;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+    }
+
+    button {
+        background: #22c55e;
+        color: white;
+        border: none;
+        padding: 10px;
+        width: 100%;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background: #16a34a;
+    }
+
+    img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin-bottom: 10px;
+    }
+
+    table {
+        width: 100%;
+        margin-top: 20px;
+        border-collapse: collapse;
+    }
+
+    td, th {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        text-align: center;
+    }
+
+    tr:hover {
+        background: #f3f4f6;
+        cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<h2>🔥 DOM Card Generator</h2>
+
+<div class="container">
+
+    <!-- FORM -->
+    <div class="form">
+        <h3>Input Data</h3>
+        <input type="text" id="name" placeholder="Nama">
+        <input type="text" id="job" placeholder="Jabatan">
+        <input type="email" id="email" placeholder="Email">
+        <input type="file" id="photo">
+
+        <button onclick="addData()">Tambah ke Tabel</button>
+    </div>
+
+    <!-- CARD -->
+    <div class="card">
+        <img id="previewImg" src="https://via.placeholder.com/100">
+        <h3 id="previewName">Nama</h3>
+        <p id="previewJob">Jabatan</p>
+        <p id="previewEmail">Email</p>
+
+        <div id="qrcode"></div>
+    </div>
+
+</div>
+
+<!-- TABLE -->
+<div class="table">
+    <h3>Data List</h3>
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Jabatan</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<script>
+let table = document.querySelector("#dataTable tbody");
+
+// REALTIME PREVIEW (DOM EVENT)
+document.querySelectorAll("#name, #job, #email").forEach(input => {
+    input.addEventListener("input", updatePreview);
+});
+
+document.getElementById("photo").addEventListener("change", function(e){
+    const file = e.target.files[0];
+    if(file){
+        const reader = new FileReader();
+        reader.onload = function(){
+            document.getElementById("previewImg").src = reader.result;
+        }
+        reader.readAsDataURL(file);
+    }
+});
+
+function updatePreview(){
+    document.getElementById("previewName").innerText = document.getElementById("name").value;
+    document.getElementById("previewJob").innerText = document.getElementById("job").value;
+    document.getElementById("previewEmail").innerText = document.getElementById("email").value;
+
+    generateQR();
+}
+
+// GENERATE QR
+function generateQR(){
+    let qrContainer = document.getElementById("qrcode");
+    qrContainer.innerHTML = ""; // reset
+
+    let email = document.getElementById("email").value;
+
+    if(email){
+        new QRCode(qrContainer, {
+            text: email,
+            width: 100,
+            height: 100
+        });
+    }
+}
+
+// ADD DATA KE TABLE
+function addData(){
+    let name = document.getElementById("name").value;
+    let job = document.getElementById("job").value;
+    let email = document.getElementById("email").value;
+
+    if(!name || !job || !email){
+        alert("Isi semua data!");
+        return;
+    }
+
+    let row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>${name}</td>
+        <td>${job}</td>
+        <td>${email}</td>
+    `;
+
+    // EVENT CLICK ROW → UPDATE CARD
+    row.addEventListener("click", function(){
+        document.getElementById("previewName").innerText = name;
+        document.getElementById("previewJob").innerText = job;
+        document.getElementById("previewEmail").innerText = email;
+
+        generateQR();
+    });
+
+    table.appendChild(row);
+
+    // RESET FORM
+    document.getElementById("name").value = "";
+    document.getElementById("job").value = "";
+    document.getElementById("email").value = "";
+}
+</script>
+
+</body>
+</html>
